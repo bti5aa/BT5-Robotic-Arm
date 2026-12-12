@@ -1,0 +1,342 @@
+<?xml version="1.0" encoding="utf-8"?>
+<robot
+  name="urdf_new">
+  <link name="world"/>
+  <link
+    name="base_link">
+    <inertial>
+      <origin
+        xyz="0.039783 0.055839 0.093661"
+        rpy="0 0 0" />
+      <mass
+        value="0.11628" />
+      <inertia
+        ixx="0.00019804"
+        ixy="1.2932E-07"
+        ixz="1.8085E-06"
+        iyy="0.00033927"
+        iyz="-7.3681E-07"
+        izz="0.00020917" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://bt5_urdf/meshes/base_link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://bt5_urdf/meshes/base_link.STL" />
+      </geometry>
+    </collision>
+  </link>
+
+    <joint name="world_to_base" type="fixed">
+        <parent link="world"/>
+        <child link="base_link"/>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+    </joint>
+
+  <link
+    name="Link_1">
+    <inertial>
+      <origin
+        xyz="0.0011456 0.038247 0.0075341"
+        rpy="0 0 0" />
+      <mass
+        value="0.0998" />
+      <inertia
+        ixx="0.00011579"
+        ixy="1.2548E-05"
+        ixz="-1.0642E-06"
+        iyy="8.0646E-05"
+        iyz="-1.1831E-05"
+        izz="0.00013714" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://bt5_urdf/meshes/Link_1.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.11373 0.20784 0.34902 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://bt5_urdf/meshes/Link_1.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="joint1"
+    type="revolute">
+    <origin
+      xyz="0.040779 -0.09288 0.085683"
+      rpy="1.5708 0 0.57161" />
+    <parent
+      link="base_link" />
+    <child
+      link="Link_1" />
+    <axis
+      xyz="0 1 0" />
+    <limit
+      lower="-3.14"
+      upper="3.14"
+      effort="100"
+      velocity="3.14" />
+  </joint>
+  <link
+    name="Link_2">
+    <inertial>
+      <origin
+        xyz="-0.00016514 0.060242 -0.011894"
+        rpy="0 0 0" />
+      <mass
+        value="0.084238" />
+      <inertia
+        ixx="0.00024445"
+        ixy="-7.5968E-06"
+        ixz="2.563E-07"
+        iyy="1.6419E-05"
+        iyz="-3.0673E-07"
+        izz="0.00025085" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://bt5_urdf/meshes/Link_2.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.11373 0.20784 0.34902 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://bt5_urdf/meshes/Link_2.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="joint2"
+    type="revolute">
+    <origin
+      xyz="-0.01392 0.077701 0"
+      rpy="-0.00049724 0.00041194 1.3837" />
+    <parent
+      link="Link_1" />
+    <child
+      link="Link_2" />
+    <axis
+      xyz="0 0 -1" />
+    <limit
+      lower="-3.14"
+      upper="3.14"
+      effort="100"
+      velocity="3.14" />
+  </joint>
+  <link
+    name="Link_3">
+    <inertial>
+      <origin
+        xyz="-0.039904 0.0091573 0.0086313"
+        rpy="0 0 0" />
+      <mass
+        value="0.052535" />
+      <inertia
+        ixx="1.272E-05"
+        ixy="8.5152E-06"
+        ixz="-7.3243E-07"
+        iyy="5.5328E-05"
+        iyz="-8.0338E-08"
+        izz="5.9615E-05" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://bt5_urdf/meshes/Link_3.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://bt5_urdf/meshes/Link_3.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="joint3"
+    type="revolute">
+    <origin
+      xyz="0.004098 0.11993 0"
+      rpy="0.00031216 0.0009044 -2.4769" />
+    <parent
+      link="Link_2" />
+    <child
+      link="Link_3" />
+    <axis
+      xyz="0 0 -1" />
+    <limit
+      lower="-3.14"
+      upper="3.14"
+      effort="100"
+      velocity="3.14" />
+  </joint>
+  <link
+    name="Link_4">
+    <inertial>
+      <origin
+        xyz="-0.027752 0.0057812 -0.0055777"
+        rpy="0 0 0" />
+      <mass
+        value="0.021508" />
+      <inertia
+        ixx="4.0917E-06"
+        ixy="3.0656E-07"
+        ixz="-4.7929E-07"
+        iyy="5.5966E-06"
+        iyz="1.362E-07"
+        izz="7.3637E-06" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://bt5_urdf/meshes/Link_4.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://bt5_urdf/meshes/Link_4.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="joint4"
+    type="revolute">
+    <origin
+      xyz="-0.080925 0.017534 0.010459"
+      rpy="0.27467 -0.05804 -0.0078838" />
+    <parent
+      link="Link_3" />
+    <child
+      link="Link_4" />
+    <axis
+      xyz="0.97783 -0.20941 0.00049485" />
+    <limit
+      lower="-3.14"
+      upper="3.14"
+      effort="100"
+      velocity="3.14" />
+  </joint>
+  <link
+    name="gripper">
+    <inertial>
+      <origin
+        xyz="-0.053043 0.0013249 -0.010171"
+        rpy="0 0 0" />
+      <mass
+        value="0.047296" />
+      <inertia
+        ixx="4.8928E-06"
+        ixy="1.9127E-08"
+        ixz="2.0442E-06"
+        iyy="1.8511E-05"
+        iyz="-1.2197E-08"
+        izz="1.688E-05" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://bt5_urdf/meshes/gripper.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.75294 0.75294 0.75294 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://bt5_urdf/meshes/gripper.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="joint5"
+    type="revolute">
+    <origin
+      xyz="-0.038578 0.0082615 -1.9523E-05"
+      rpy="0.0026456 -0.0083718 0.9974" />
+    <parent
+      link="Link_4" />
+    <child
+      link="gripper" />
+    <axis
+      xyz="0 0 1" />
+    <limit
+      lower="-3.14"
+      upper="3.14"
+      effort="100"
+      velocity="3.14" />
+  </joint>
+</robot>
