@@ -37,7 +37,7 @@ class LetterDrawingSimulation(Node):
     def __init__(self):
         super().__init__("letter_drawing_simulation")
 
-        self.declare_parameter("letter", "Y")
+        self.declare_parameter("letter", "LETTER_Y")
         self.declare_parameter("letter_width_mm", 10.0)
         self.declare_parameter("letter_height_mm", 10.0)
         self.declare_parameter("pen_lift_mm", 1.0)
@@ -89,7 +89,7 @@ class LetterDrawingSimulation(Node):
             15.0,
             "robot_description parameter",
         )
-        description = params[0].value if params else ""
+        description = params.values[0].string_value if params.values else ""
         if (
             not isinstance(description, str)
             or "mock_components/GenericSystem" not in description
@@ -356,7 +356,7 @@ class LetterDrawingSimulation(Node):
         )
 
     def run(self):
-        text = validate_text(str(self.get_parameter("letter").value))
+        letter_value = str(self.get_parameter("letter").value).strip()\n        # Prefix avoids YAML's legacy Y/N boolean coercion in ROS launch params.\n        if letter_value.upper().startswith("LETTER_"):\n            letter_value = letter_value[len("LETTER_"):]\n        text = validate_text(letter_value)
         if len(text) != 1:
             raise ValueError("Draw one letter per run")
         letter = text[0]
