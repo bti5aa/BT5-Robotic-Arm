@@ -48,8 +48,8 @@ For an existing clone, update the drawing branch and rebuild:
 
 ```bash
 cd ~/BT5-Robotic-Arm
-git switch feature/letter-drawing
-git pull origin feature/letter-drawing
+git switch feature/letter-drawing-fixed
+git pull origin feature/letter-drawing-fixed
 source /opt/ros/jazzy/setup.bash
 rosdep install --from-paths src --ignore-src -r -y
 colcon build --symlink-install
