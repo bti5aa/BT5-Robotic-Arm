@@ -330,7 +330,6 @@ class LetterDrawingSimulation(Node):
 
         goal = ExecuteTrajectory.Goal()
         goal.trajectory = trajectory
-        goal.trajectory_start = start_state
 
         self.get_logger().info("Executing the complete trajectory on mock hardware...")
         goal_handle = self._wait_future(
