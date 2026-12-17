@@ -36,7 +36,7 @@ sudo apt install -y \
 ## Clone and build
 
 ```bash
-git clone https://github.com/bti5aa/BT5-Robotic-Arm.git ~/BT5-Robotic-Arm
+git clone -b feature/letter-drawing-fixed https://github.com/bti5aa/BT5-Robotic-Arm.git ~/BT5-Robotic-Arm
 cd ~/BT5-Robotic-Arm
 source /opt/ros/jazzy/setup.bash
 rosdep install --from-paths src --ignore-src -r -y
@@ -62,13 +62,13 @@ The launch file starts the MoveIt demo, RViz, mock ros2_control, and the
 drawing node:
 
 ```bash
-ros2 launch arm_drawing draw_letter_sim.launch.py letter:=Y
+ros2 launch arm_drawing draw_letter_sim.launch.py letter:=LETTER_Y
 ```
 
 Supported letters: Y, M, J, S, and H. Example:
 
 ```bash
-ros2 launch arm_drawing draw_letter_sim.launch.py letter:=M
+ros2 launch arm_drawing draw_letter_sim.launch.py letter:=LETTER_M
 ```
 
 The default demonstration draws a 10 mm x 10 mm letter with a 1 mm pen lift.
