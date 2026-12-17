@@ -10,7 +10,7 @@ letter is 10 mm x 10 mm, centered on the current gripper position in base_link.
 
 ## Install dependencies (ROS 2 Jazzy)
 
-\`\`\`bash
+```bash
 sudo apt update
 sudo apt install -y \
   ros-jazzy-moveit \
@@ -23,26 +23,26 @@ sudo apt install -y \
   ros-jazzy-xacro \
   python3-colcon-common-extensions \
   python3-rosdep
-\`\`\`
+```
 
 ## Build
 
 From the repository root:
 
-\`\`\`bash
+```bash
 source /opt/ros/jazzy/setup.bash
 rosdep install --from-paths src --ignore-src -r -y
 colcon build --symlink-install
 source install/setup.bash
-\`\`\`
+```
 
 ## Run
 
 One command starts MoveIt, RViz, mock ros2_control, and the drawing node:
 
-\`\`\`bash
+```bash
 ros2 launch arm_drawing draw_letter_sim.launch.py letter:=Y
-\`\`\`
+```
 
 Use letter:=M, letter:=J, letter:=S, or letter:=H for other supported letters.
 
@@ -66,9 +66,9 @@ No partial trajectory is executed if planning fails.
 
 ## Dry-run preview
 
-\`\`\`bash
+```bash
 ros2 run arm_drawing draw_text_preview YMSH
-\`\`\`
+```
 
 ## Hardware safety
 
