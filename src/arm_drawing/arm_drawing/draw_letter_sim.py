@@ -356,7 +356,11 @@ class LetterDrawingSimulation(Node):
         )
 
     def run(self):
-        letter_value = str(self.get_parameter("letter").value).strip()\n        # Prefix avoids YAML's legacy Y/N boolean coercion in ROS launch params.\n        if letter_value.upper().startswith("LETTER_"):\n            letter_value = letter_value[len("LETTER_"):]\n        text = validate_text(letter_value)
+        letter_value = str(self.get_parameter("letter").value).strip()
+        # Prefix avoids YAML's legacy Y/N boolean coercion in ROS launch params.
+        if letter_value.upper().startswith("LETTER_"):
+            letter_value = letter_value[len("LETTER_"):]
+        text = validate_text(letter_value)
         if len(text) != 1:
             raise ValueError("Draw one letter per run")
         letter = text[0]
