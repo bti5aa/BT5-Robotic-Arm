@@ -41,10 +41,10 @@ source install/setup.bash
 One command starts MoveIt, RViz, mock ros2_control, and the drawing node:
 
 ```bash
-ros2 launch arm_drawing draw_letter_sim.launch.py letter:=Y
+ros2 launch arm_drawing draw_letter_sim.launch.py letter:=LETTER_Y
 ```
 
-Use letter:=M, letter:=J, letter:=S, or letter:=H for other supported letters.
+Use letter:=LETTER_M, letter:=LETTER_J, letter:=LETTER_S, or letter:=LETTER_H for other supported letters. The LETTER_ prefix prevents ROS launch YAML from interpreting Y as a boolean.
 
 The node samples each stroke in Cartesian space, solves each sample using
 position-only TRAC-IK seeded from the previous solution, checks joint-step
