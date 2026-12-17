@@ -10,7 +10,7 @@ from launch.actions import (
 )
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import LaunchConfiguration
-from launch_ros.actions import Node
+from launch_ros.actions import Node\nfrom launch_ros.parameter_descriptions import ParameterValue
 
 
 def generate_launch_description():
@@ -19,7 +19,7 @@ def generate_launch_description():
 
     letter_arg = DeclareLaunchArgument(
         "letter",
-        default_value="Y",
+        default_value="LETTER_Y",
         description="Single capital letter to draw: Y, M, J, S or H",
     )
 
@@ -32,7 +32,7 @@ def generate_launch_description():
         executable="draw_letter_sim",
         name="letter_drawing_simulation",
         output="screen",
-        parameters=[{"letter": LaunchConfiguration("letter")}],
+        parameters=[{"letter": ParameterValue(LaunchConfiguration("letter"), value_type=str)}],
     )
 
     # Let robot_state_publisher, ros2_control and move_group start first.
