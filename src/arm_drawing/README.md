@@ -1,50 +1,80 @@
-# arm_drawing — Y / M / J / S / H
+# arm_drawing — MoveIt mock letter simulation
 
-This package adds a first, deliberately safe stage of the drawing feature:
-hand-authored 2-D stroke paths for the five requested capital letters.
+This package provides normalized 2-D letter strokes, a JSON dry-run preview,
+and a sequential-IK simulation that animates the BT5 arm in RViz.
 
-## Current behavior
+## Supported letters
 
-- Accepts sequences made only from Y, M, J, S and H (case-insensitive).
-- Generates separate pen-down strokes in millimetres in a local 2-D drawing
-  plane.
-- A transition between stroke lists means the arm must lift the fixed pen,
-  reposition, and lower it again.
-- Includes a command-line dry-run preview.
+The simulator draws one capital letter per run: Y, M, J, S, or H. The default
+letter is 10 mm x 10 mm, centered on the current gripper position in base_link.
 
-## Build and preview
+## Install dependencies (ROS 2 Jazzy)
 
-From the repository workspace:
+\`\`\`bash
+sudo apt update
+sudo apt install -y \
+  ros-jazzy-moveit \
+  ros-jazzy-trac-ik-kinematics-plugin \
+  ros-jazzy-ros2-control \
+  ros-jazzy-ros2-controllers \
+  ros-jazzy-mock-components \
+  ros-jazzy-joint-trajectory-controller \
+  ros-jazzy-rviz2 \
+  ros-jazzy-xacro \
+  python3-colcon-common-extensions \
+  python3-rosdep
+\`\`\`
 
-```bash
+## Build
+
+From the repository root:
+
+\`\`\`bash
 source /opt/ros/jazzy/setup.bash
-cd ~/bt5_ws
-colcon build --symlink-install --packages-select arm_drawing
+rosdep install --from-paths src --ignore-src -r -y
+colcon build --symlink-install
 source install/setup.bash
-ros2 run arm_drawing draw_text_preview YMJSH
-```
+\`\`\`
 
-You can change the nominal letter size:
+## Run
 
-```bash
-ros2 run arm_drawing draw_text_preview YMSH --width 18 --height 25 --spacing 7
-```
+One command starts MoveIt, RViz, mock ros2_control, and the drawing node:
 
-## Safety and integration status
+\`\`\`bash
+ros2 launch arm_drawing draw_letter_sim.launch.py letter:=Y
+\`\`\`
 
-**This package does not move the robot.** The generated millimetre coordinates
-are local drawing-plane coordinates, not world-frame XYZ targets or servo
-angles. Do not connect these paths directly to the existing serial bridge.
+Use letter:=M, letter:=J, letter:=S, or letter:=H for other supported letters.
 
-Before enabling physical motion, the project must:
-1. Establish the actual tool-tip frame and pen orientation from the assembled arm.
-2. Measure and configure the paper plane and safe lift height.
-3. Calibrate the reachable drawing area and validate every point in simulation.
-4. Verify the actual servo mapping, direction, offsets, limits and power supply.
-5. Replace the prototype `/joint_states` serial bridge with a validated
-   command/controller interface. `/joint_states` is state feedback and must
-   not be used as a motion-command topic.
-6. Test with low speed, the arm supported, and an accessible emergency stop.
+The node samples each stroke in Cartesian space, solves each sample using
+position-only TRAC-IK seeded from the previous solution, checks joint-step
+continuity, creates one complete joint trajectory, and sends it through
+MoveIt's /execute_trajectory action. RViz animates the arm using mock hardware.
+No partial trajectory is executed if planning fails.
 
-The current MoveIt configuration uses mock ros2_control hardware. The physical
-drawing execution stage is not implemented yet.
+## Parameters
+
+| Parameter | Default | Meaning |
+|---|---:|---|
+| letter_width_mm | 10.0 | Letter width |
+| letter_height_mm | 10.0 | Letter height |
+| pen_lift_mm | 1.0 | Lift between pen-down strokes |
+| cartesian_step_mm | 0.5 | Maximum distance between IK samples |
+| ik_timeout_sec | 0.5 | Initial IK timeout per sample |
+| max_joint_step_rad | 0.45 | Abort threshold for one joint step |
+| max_joint_speed_rad_s | 0.35 | Conservative trajectory timing |
+
+## Dry-run preview
+
+\`\`\`bash
+ros2 run arm_drawing draw_text_preview YMSH
+\`\`\`
+
+## Hardware safety
+
+**Simulation only.** Before execution, the node verifies that
+robot_state_publisher's robot_description contains
+mock_components/GenericSystem. If it cannot confirm mock hardware, it refuses
+to send the trajectory. The serial bridge and physical servo/PCA9685 path are
+not used or validated by this feature. Do not replace the mock plugin with real
+hardware and assume this drawing node is safe for a physical arm.

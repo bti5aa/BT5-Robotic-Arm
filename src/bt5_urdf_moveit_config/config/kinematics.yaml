@@ -1,4 +1,6 @@
 arm:
   kinematics_solver: trac_ik_kinematics_plugin/TRAC_IKKinematicsPlugin
-  kinematics_solver_timeout: 0.05
-  kinematics_solver_attempts: 3
+  kinematics_solver_timeout: 0.5
+  kinematics_solver_attempts: 10
+  position_only_ik: true
+  solve_type: Distance
