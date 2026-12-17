@@ -8,7 +8,7 @@ ROS 2 Jazzy project for visualizing a robotic arm from its URDF and testing moti
 |---|---|
 | `bt5_urdf` | Robot URDF, STL meshes, RViz configuration, and URDF visualization launch file |
 | `bt5_urdf_moveit_config` | MoveIt 2 configuration, planning groups, controller configuration, and demo launch files |
-| `arm_serial` | Experimental ROS 2-to-serial bridge for a future Arduino connection |
+| `arm_serial` | Experimental ROS 2-to-serial bridge for a future Arduino connection (not validated for hardware motion) |\n| `arm_drawing` | Dry-run 2-D stroke generator and preview for Y, M, J, S, H |
 
 ## Requirements
 
@@ -73,7 +73,7 @@ ros2 launch bt5_urdf_moveit_config demo.launch.py
 
 The demo launch starts the MoveIt planning environment and RViz Motion Planning interface. Select the configured planning group, set a target, and use **Plan** followed by **Execute** to test the simulated trajectory.
 
-## Hardware integration status
+## Letter drawing (dry-run stage)\n\nThe new `arm_drawing` package generates normalized 2-D pen strokes for the requested capital letters Y, M, J, S, and H. It currently previews paths only; it does not send robot commands.\n\n```bash\nsource /opt/ros/jazzy/setup.bash\ncd ~/bt5_ws\ncolcon build --symlink-install --packages-select arm_drawing\nsource install/setup.bash\nros2 run arm_drawing draw_text_preview YMJSH\n```\n\nThe generated millimetre coordinates are local drawing-plane coordinates, not robot-frame poses. Hardware execution must wait until the pen-tip frame, paper plane, workspace, joint limits, and servo calibration are measured and validated.\n\n## Hardware integration status
 
 The `arm_serial` package is an experimental starting point for serial communication. It currently subscribes to `/joint_states`, assumes a fixed serial device path (`/dev/ttyACM0`), and sends up to five joint-angle values. It is **not yet a verified hardware-control interface** and does not currently implement a complete six-servo (five arm joints plus gripper) control path.
 
