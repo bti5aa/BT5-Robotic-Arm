@@ -1,14 +1,24 @@
 <?xml version="1.0"?>
 <robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="urdf_new">
     <xacro:arg name="initial_positions_file" default="initial_positions.yaml" />
+    <xacro:arg name="use_gazebo" default="false" />
 
     <!-- Import urdf_new urdf file -->
     <xacro:include filename="$(find bt5_urdf)/urdf/robot.urdf" />
 
     <!-- Import control_xacro -->
-    <xacro:include filename="urdf_new.ros2_control.xacro" />
+    <xacro:include filename="$(find bt5_urdf_moveit_config)/config/urdf_new.ros2_control.xacro" />
 
+    <xacro:urdf_new_ros2_control
+        name="BT5System"
+        initial_positions_file="$(arg initial_positions_file)"
+        use_gazebo="$(arg use_gazebo)" />
 
-    <xacro:urdf_new_ros2_control name="FakeSystem" initial_positions_file="$(arg initial_positions_file)"/>
-
+    <xacro:if value="$(arg use_gazebo)">
+        <gazebo>
+            <plugin filename="gz_ros2_control-system" name="gz_ros2_control::GazeboSimROS2ControlPlugin">
+                <parameters>$(find bt5_urdf_moveit_config)/config/ros2_controllers.yaml</parameters>
+            </plugin>
+        </gazebo>
+    </xacro:if>
 </robot>

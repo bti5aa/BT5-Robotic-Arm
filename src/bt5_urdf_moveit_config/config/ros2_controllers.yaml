@@ -19,3 +19,14 @@ arm_controller:
     state_interfaces:
       - position
       - velocity
+    allow_partial_joints_goal: true
+    open_loop_control: false
+    allow_integration_in_goal_trajectories: true
+    constraints:
+      stopped_velocity_tolerance: 0.05
+      goal_time: 0.0
+      joint1: { trajectory: 0.5, goal: 0.05 }
+      joint2: { trajectory: 0.5, goal: 0.05 }
+      joint3: { trajectory: 0.5, goal: 0.05 }
+      joint4: { trajectory: 0.5, goal: 0.05 }
+      joint5: { trajectory: 0.5, goal: 0.05 }
