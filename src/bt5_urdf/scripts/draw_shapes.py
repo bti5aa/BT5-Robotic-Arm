@@ -4,7 +4,7 @@ Cartesian drawing & trajectory controller for the BT5 5-DOF Robotic Arm.
 
 Features:
 - Loads exact kinematics directly from bt5_urdf/urdf/robot.urdf
-- Damped least-squares position-only IK targeting `tool_tip` with
+- Damped least-squares position + pen-direction IK targeting `tool_tip` with
   servo-safe joint limits ([-1.53, +1.53] rad, inside 0..180 deg servos)
 - Smooth, big Cartesian shapes with pen-up/pen-down retract motions:
     circle, square, y, m, h, ymh, all, home
@@ -169,53 +169,76 @@ class BT5Kinematics:
         return out
 
     def fk_tip(self, q_vec: np.ndarray) -> np.ndarray:
-        T = np.eye(4)
-        for item in self.chain:
-            T = T @ item["T_origin"]
-            if item["type"] == "revolute":
-                idx = int(item["name"][-1]) - 1
-                Tr = np.eye(4)
-                Tr[:3, :3] = axis_angle(item["axis"], float(q_vec[idx]))
-                T = T @ Tr
-        return T[:3, 3].copy()
+        return self.fk_frames(q_vec)["tool_tip"][:3, 3].copy()
+
+    def tool_axis(self, q_vec: np.ndarray) -> np.ndarray:
+        # Actual vector from gripper origin to the URDF tool_tip.
+        local = np.array([-0.12379, 0.0008, -0.0093], dtype=float)
+        local /= np.linalg.norm(local)
+        axis = self.fk_frames(q_vec)["gripper"][:3, :3] @ local
+        return axis / np.linalg.norm(axis)
 
     def solve_ik(
         self,
         target: np.ndarray,
         q_init: np.ndarray,
-        max_iter: int = 120,
-        tol: float = 2e-4,
+        target_axis: np.ndarray | None = None,
+        max_iter: int = 240,
+        tol: float = 5e-4,
+        axis_tol: float = math.radians(3.0),
         limit: float = SERVO_SAFE_LIMIT,
     ) -> tuple[np.ndarray, float]:
         q = np.array(q_init, dtype=float).copy()
-        prefer = np.array([0.0, 0.0, 0.0, 0.0, 0.0])
-        lam = 0.012
+        target = np.asarray(target, dtype=float)
+        if target_axis is not None:
+            target_axis = np.asarray(target_axis, dtype=float)
+            target_axis /= np.linalg.norm(target_axis)
+            ref = np.array([0.0, 0.0, 1.0]) if abs(target_axis[2]) < 0.9 else np.array([1.0, 0.0, 0.0])
+            basis_u = np.cross(target_axis, ref)
+            basis_u /= np.linalg.norm(basis_u)
+            basis_v = np.cross(target_axis, basis_u)
         eps = 1e-5
-        I3 = np.eye(3)
-        I5 = np.eye(5)
+        lam = 0.025
+        char_len = 0.12
+
+        def task_error(qv):
+            pos_err = target - self.fk_tip(qv)
+            if target_axis is None:
+                return pos_err, float(np.linalg.norm(pos_err)), 0.0
+            axis = self.tool_axis(qv)
+            orient_err = np.array([np.dot(target_axis - axis, basis_u),
+                                   np.dot(target_axis - axis, basis_v)])
+            return np.concatenate((pos_err, char_len * orient_err)), float(np.linalg.norm(pos_err)), float(
+                math.acos(float(np.clip(np.dot(axis, target_axis), -1.0, 1.0)))
+            )
 
         for _ in range(max_iter):
-            p = self.fk_tip(q)
-            err = target - p
-            err_norm = float(np.linalg.norm(err))
-            if err_norm < tol:
-                return q, err_norm
-
-            J = np.zeros((3, 5))
+            err, pos_norm, ang_norm = task_error(q)
+            if pos_norm <= tol and (target_axis is None or ang_norm <= axis_tol):
+                return q, pos_norm
+            J = np.zeros((len(err), 5))
             for i in range(5):
-                q[i] += eps
-                J[:, i] = (self.fk_tip(q) - p) / eps
-                q[i] -= eps
+                q_test = q.copy()
+                q_test[i] += eps
+                J[:, i] = (task_error(q_test)[0] - err) / eps
+            lhs = J.T @ J + (lam * lam) * np.eye(5)
+            dq = np.linalg.solve(lhs, J.T @ err)
+            dq = np.clip(dq, -0.12, 0.12)
+            candidate = np.clip(q + dq, -limit, limit)
+            new_err = task_error(candidate)[0]
+            if np.linalg.norm(new_err) < np.linalg.norm(err):
+                q = candidate
+                lam = max(0.004, lam * 0.85)
+            else:
+                lam = min(0.25, lam * 2.0)
 
-            JJt = J @ J.T + (lam * lam) * I3
-            inv_JJt = np.linalg.inv(JJt)
-            Jpinv = J.T @ inv_JJt
-            dq = Jpinv @ err
-            # Nullspace bias keeps joint4 upright and smooth
-            dq += 0.06 * ((I5 - Jpinv @ J) @ (prefer - q))
-            q = np.clip(q + np.clip(dq, -0.25, 0.25), -limit, limit)
-
-        return q, float(np.linalg.norm(target - self.fk_tip(q)))
+        _, pos_norm, ang_norm = task_error(q)
+        if target_axis is not None and (pos_norm > tol or ang_norm > axis_tol):
+            raise ValueError(
+                f"Pen pose unreachable within safe joint limits: position error={pos_norm*1000:.2f} mm, "
+                f"direction error={math.degrees(ang_norm):.2f} deg. No trajectory should be executed."
+            )
+        return q, pos_norm
 
     def board_to_world(self, u: float, v: float, depth: float = 0.0, plane: str = "vertical") -> np.ndarray:
         """Convert 2D canvas coords (u=right, v=up/forward, depth=+toward board) to world XYZ."""
@@ -357,7 +380,7 @@ def build_joint_path(
 
     def add_pt(target_xyz: np.ndarray, pen_down: bool, label: str, color, sid: int, min_dt: float = 0.04, speed_scale: float = 1.0):
         nonlocal q_curr, t_curr, max_err
-        q_next, err = kin.solve_ik(target_xyz, q_curr)
+        q_next, err = kin.solve_ik(target_xyz, q_curr, target_axis=(kin.fwd if plane == "vertical" else None))
         max_err = max(max_err, err)
         dq_max = float(np.max(np.abs(q_next - q_curr)))
         # Max safe speed ~ 0.9 rad/s scaled by user --speed
